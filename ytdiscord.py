@@ -66,6 +66,7 @@ def send_discord_message(video):
     }
 
     data = json.dumps(message).encode("utf-8")
+
     request = urllib.request.Request(
         WEBHOOK_URL,
         data=data,
@@ -73,9 +74,15 @@ def send_discord_message(video):
         method="POST",
     )
 
-    with urllib.request.urlopen(request, timeout=15) as response:
-        response.read()
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            print("Discord response:", response.status)
+            response.read()
 
+    except urllib.error.HTTPError as error:
+        print("Discord HTTP error:", error.code)
+        print("Discord response:", error.read().decode("utf-8"))
+        raise
 
 def main():
     if not WEBHOOK_URL:
